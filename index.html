@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
 <title>마스터 오브 와이어링</title>
 <meta name="claude:search" content="Master of Wiring is an electrical wiring puzzle game. On a plywood training board you connect screw terminals of a circuit breaker, wall switches, three-way switches, lamps, a magnetic contactor, pilot lamps and a heater with right-angled cables, place your own 4- and 8-pole terminal blocks, then raise the breaker to run an automatic operation test. Wrong wiring causes a short circuit, sparks and a tripped breaker. Works with mouse or touch, in Korean or English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,11 @@ h1,h2,h3{font-family:"Do Hyeon",-apple-system,"Apple SD Gothic Neo",sans-serif;f
 .whit:hover+.wire{filter:drop-shadow(0 0 4px #fff)}
 .wire.bad{stroke:var(--bad)!important;filter:drop-shadow(0 0 6px #ff2a1a);animation:blink .5s steps(2) 6}
 @keyframes blink{50%{opacity:.35}}
+.ghost{fill:none;stroke:#fff6b0;stroke-width:7;stroke-dasharray:12 9;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 5px #ffd84a);animation:gdash 1s linear infinite}
+@keyframes gdash{to{stroke-dashoffset:-21}}
+.gdot{fill:#ffd84a;pointer-events:none;animation:blink 1s infinite}
+.hintbox{background:rgba(255,216,74,.12);border-left:4px solid var(--glow);padding:10px 12px;border-radius:8px;text-align:left;line-height:1.6}
+.hintx{font-size:13px;opacity:.8;margin-top:10px}
 .clk{cursor:pointer}
 .mv{cursor:grab;touch-action:none}
 .sel{stroke:var(--glow)!important;stroke-width:4!important;stroke-dasharray:8 5}
@@ -166,7 +171,7 @@ ko:{title:"마스터 오브 와이어링",sub:"차단기부터 기능장까지",
  fail:i=>`✗ <b>${i}번 시험 불합격.</b> 기대와 다르게 동작했어요. 차단기를 내리고 배선을 확인해 보세요.`,
  pass:"동작 시험 합격!",perfect:"완벽해요. 스위치도 L(전압측)에 제대로 달렸어요.",passMc:"완벽해요. 조작회로와 주회로가 모두 정확해요.",
  warnN:"⚠️ 동작은 맞지만, 스위치가 <b>N(중성선)</b> 쪽에 달려 있어요. 스위치를 꺼도 전등에 L 전압이 걸려 있어서 위험해요. L쪽으로 옮기면 별 3개!",
- more:"배선 더 보기",next:"다음 문제",moved:"옮긴 부품에 이어진 선은 자동 경로로 다시 정리했어요.",
+ more:"배선 더 보기",press:"누름",release:"뗌",passRy:"완벽해요. 릴레이 접점 번호까지 정확해요.",failT:n=>`✗ ${n}번 시험 불합격`,findBad:"📺 광고 보고 틀린 선 찾기",badN:n=>`🔍 빨갛게 표시된 선 <b>${n}가닥</b>이 잘못 이어졌어요. 차단기를 내리고 고쳐 보세요.`,badMiss:"🔍 잘못 이은 선은 없어요. <b>빠진 선</b>을 점선으로 보여줄게요.",badNone:"선은 정답과 같아요. 차단기를 내렸다 올려서 다시 시험해 보세요.",hintT:"💡 힌트",dunno:"🤔 잘 모르겠어요 · 📺 광고 보고 추가 힌트",dunno2:"📺 광고 보고 한 가닥 더 보기",hintX:"추가 힌트는 <b>정답 선 한 가닥</b>을 점선으로 보여줘요. 쓰면 이 문제는 최대 ★★까지 받아요.",ghostOk:"✨ 반짝이는 점선을 따라 이어 보세요.",allDone:"선은 이미 다 맞게 이어졌어요! 차단기를 올리고 동작 시험을 해 보세요.",usedX:"추가 힌트를 써서 이번엔 ★★까지예요. 다음엔 힌트 없이 도전!",next:"다음 문제",moved:"옮긴 부품에 이어진 선은 자동 경로로 다시 정리했어요.",
  adUnlock:"🎬 광고 보고 이 장 열기",adT:"광고 자리",adTest:"(테스트용 칸이에요. 실제 광고는 아직 없어요.)",adWait:n=>`${n}초 뒤에 닫을 수 있어요`,close:"닫기",unlocked:n=>`${n}장이 열렸어요!`,skipQ:"이 장을 바로 열까요?",skipP:"짧은 광고를 보면 앞 장을 건너뛰고 이 장을 바로 열 수 있어요. 이미 배선을 어느 정도 아는 분을 위한 기능이에요.",yes:"광고 보고 열기",cancel:"취소",
  on:"켜기",offv:"끄기",lit:"켜짐",unlit:"꺼짐",heat:"가열",cold:"정지",mcOn:"동작",mcOff:"복귀"},
 en:{title:"Master of Wiring",sub:"From breakers to master electrician",levels:"Levels",welcome:"Welcome to the wiring board",welcomeP:"Tap terminals to run cables, then raise the breaker to pass the operation test. Wire it wrong and… the breaker trips.",
@@ -180,7 +185,7 @@ en:{title:"Master of Wiring",sub:"From breakers to master electrician",levels:"L
  fail:i=>`✗ <b>Test ${i} failed.</b> It behaved differently than expected. Switch off and check your wiring.`,
  pass:"Test passed!",perfect:"Perfect. The switch is on the live (L) side, too.",passMc:"Perfect. Both the control and main circuits are right.",
  warnN:"⚠️ It works, but the switch is on the <b>neutral (N)</b> side. Even when switched off, the lamp still carries live voltage. Move it to L for 3 stars!",
- more:"Keep looking",next:"Next problem",moved:"Cables on the moved part were re-routed automatically.",
+ more:"Keep looking",press:"press",release:"release",passRy:"Perfect. Every relay pin number is right.",failT:n=>`✗ Test ${n} failed`,findBad:"📺 Watch an ad to find the wrong cables",badN:n=>`🔍 The <b>${n}</b> cable(s) in red are wired wrong. Switch off and fix them.`,badMiss:"🔍 Nothing is wired wrong. Here is a <b>missing cable</b> as a dotted line.",badNone:"Your cables match the answer. Switch off, then on again to retest.",hintT:"💡 Hint",dunno:"🤔 Still stuck? · 📺 Watch an ad for more help",dunno2:"📺 Watch an ad for one more cable",hintX:"Extra help shows <b>one correct cable</b> as a dotted line. Using it caps this problem at ★★.",ghostOk:"✨ Follow the glowing dotted line.",allDone:"All the cables are already right! Turn on the breaker and run the test.",usedX:"You used extra help, so ★★ this time. Try it without help next time!",next:"Next problem",moved:"Cables on the moved part were re-routed automatically.",
  adUnlock:"🎬 Watch an ad to unlock",adT:"Ad space",adTest:"(Test slot only. No real ads yet.)",adWait:n=>`You can close in ${n}s`,close:"Close",unlocked:n=>`Chapter ${n} unlocked!`,skipQ:"Unlock this chapter now?",skipP:"Watch a short ad to skip ahead and open this chapter right away. Made for people who already know some wiring.",yes:"Watch ad and unlock",cancel:"Cancel",
  on:"on",offv:"off",lit:"lit",unlit:"off",heat:"heating",cold:"off",mcOn:"pulled in",mcOff:"released"}
 };
@@ -196,42 +201,66 @@ const CH=[
 ];
 const L2=(ko,en)=>({ko,en});
 const PROBLEMS=[
- {id:"1-1",ch:1,warnN:1,title:L2("스위치로 전등 켜기","Switch a lamp"),
+ {id:"1-1",sol:[["brk.L","sw1.1"],["sw1.2","lp1.1"],["lp1.2","brk.N"]],ch:1,warnN:1,title:L2("스위치로 전등 켜기","Switch a lamp"),
   desc:L2("스위치 <b>SW1</b>을 켜면 <b>전등1</b>이 켜지고, 끄면 꺼지게 배선하세요.","Wire it so <b>SW1</b> turns <b>Lamp 1</b> on and off."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"sw1",type:"sw",x:440,y:400,label:"SW1"},{id:"lp1",type:"lamp",x:720,y:130,label:L2("전등1","Lamp 1")}],
   steps:[{set:{sw1:0},exp:{lp1:0}},{set:{sw1:1},exp:{lp1:1}},{set:{sw1:0},exp:{lp1:0}}],
   hint:L2("차단기 L → SW1 → 전등1 → 차단기 N. 전기가 한 바퀴 돌아오는 길을 만들어 보세요. 선은 3가닥이면 충분해요.","Breaker L → SW1 → Lamp 1 → breaker N. Make a loop for the current. Three cables are enough."),
   tip:L2("<b>현장 한마디</b> 스위치는 꼭 L(전압측)에 다세요. N쪽에 달면 스위치를 꺼도 전등에 전압이 남아서, 전구 갈다가 감전될 수 있어요.","<b>From the field</b> Always put the switch on L (live). On the neutral side, the lamp stays live even when switched off: a shock waiting to happen during a bulb change.")},
- {id:"1-2",ch:1,warnN:1,title:L2("전등 두 개 따로 켜기","Two lamps, two switches"),
+ {id:"1-2",sol:[["brk.L","sw1.1"],["brk.L","sw2.1"],["sw1.2","lp1.1"],["sw2.2","lp2.1"],["lp1.2","brk.N"],["lp2.2","brk.N"]],ch:1,warnN:1,title:L2("전등 두 개 따로 켜기","Two lamps, two switches"),
   desc:L2("<b>SW1</b>은 <b>전등1</b>만, <b>SW2</b>는 <b>전등2</b>만 켜고 끄게 배선하세요.","<b>SW1</b> controls only <b>Lamp 1</b>, <b>SW2</b> only <b>Lamp 2</b>."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"sw1",type:"sw",x:420,y:400,label:"SW1"},{id:"sw2",type:"sw",x:610,y:400,label:"SW2"},{id:"lp1",type:"lamp",x:560,y:130,label:L2("전등1","Lamp 1")},{id:"lp2",type:"lamp",x:830,y:130,label:L2("전등2","Lamp 2")}],
   steps:[{set:{sw1:0,sw2:0},exp:{lp1:0,lp2:0}},{set:{sw1:1},exp:{lp1:1,lp2:0}},{set:{sw2:1},exp:{lp1:1,lp2:1}},{set:{sw1:0},exp:{lp1:0,lp2:1}},{set:{sw2:0},exp:{lp1:0,lp2:0}}],
   hint:L2("L을 두 스위치로 나눠 보내고, 각 스위치에서 자기 전등으로. 전등의 나머지 단자는 둘 다 N으로 모아요. 단자대를 꺼내 L·N을 나눠 쓰면 깔끔해요.","Split L to both switches, run each switch to its lamp, and bring both lamps back to N. A terminal block makes the split tidy."),
   tip:L2("<b>현장 한마디</b> 한 단자에 선을 여러 가닥 물릴 땐 단단히 조여야 해요. 느슨하면 열이 나고, 그게 화재의 시작이에요.","<b>From the field</b> When several cables share one screw, tighten it hard. A loose terminal heats up, and that is how fires start.")},
- {id:"1-3",ch:1,warnN:1,title:L2("계단 전등 (3로 스위치)","Stair light (3-way switches)"),
+ {id:"1-3",sol:[["brk.L","swa.0"],["swa.1","swb.1"],["swa.3","swb.3"],["swb.0","lp1.1"],["lp1.2","brk.N"]],ch:1,warnN:1,title:L2("계단 전등 (3로 스위치)","Stair light (3-way switches)"),
   desc:L2("계단 아래 <b>A</b>와 위 <b>B</b>, 어느 스위치를 눌러도 <b>전등1</b>이 켜졌다 꺼졌다 하게 배선하세요.","Either switch <b>A</b> (downstairs) or <b>B</b> (upstairs) must toggle <b>Lamp 1</b>."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"swa",type:"sw3",x:380,y:400,label:L2("A (3로)","A (3-way)")},{id:"swb",type:"sw3",x:760,y:400,label:L2("B (3로)","B (3-way)")},{id:"lp1",type:"lamp",x:660,y:130,label:L2("전등1","Lamp 1")}],
   steps:[{set:{swa:0,swb:0},exp:{lp1:"rec"},txt:L2("전원 넣기 (상태 기록)","Power on (record state)")},{set:{swa:1},exp:{lp1:"flip"},txt:L2("A 누르기 → 전등 바뀜","Flip A → lamp changes")},{set:{swb:1},exp:{lp1:"flip"},txt:L2("B 누르기 → 전등 바뀜","Flip B → lamp changes")},{set:{swa:0},exp:{lp1:"flip"},txt:L2("A 누르기 → 전등 바뀜","Flip A → lamp changes")},{set:{swb:0},exp:{lp1:"flip"},txt:L2("B 누르기 → 전등 바뀜","Flip B → lamp changes")}],
   hint:L2("L은 A의 0번(공통)으로. A의 1번↔B의 1번, A의 3번↔B의 3번을 이어요. B의 0번에서 전등1로, 전등1의 나머지 단자는 N으로.","L goes to A's common (0). Join A1↔B1 and A3↔B3. From B's common (0) to Lamp 1, and the lamp's other terminal to N."),
   tip:L2("<b>현장 한마디</b> 3로 스위치는 공통(0)과 1·3번 단자를 꼭 구분하세요. 공통을 잘못 물리면 한쪽에서만 켜지는 '반쪽 계단등'이 돼요.","<b>From the field</b> Never mix up the common (0) and the 1/3 terminals of a 3-way switch, or you get a stair light that only works from one end.")},
- {id:"2-1",ch:2,title:L2("MC로 전열기 켜기","Heater through a contactor"),
+ {id:"2-1",sol:[["brk.L","sw1.1"],["sw1.2","mc1.A1"],["mc1.A2","brk.N"],["brk.L","mc1.L1"],["mc1.T1","ht1.1"],["ht1.2","mc1.T2"],["mc1.L2","brk.N"]],ch:2,title:L2("MC로 전열기 켜기","Heater through a contactor"),
   desc:L2("<b>SW1</b>을 켜면 <b>MC</b>가 붙고(동작) <b>전열기</b>가 가열되게 하세요. 스위치로는 MC 코일(A1·A2)만 조작하고, 전열기 전원은 MC 주접점(L1→T1, L2→T2)을 거쳐야 해요.","When <b>SW1</b> is on, the <b>contactor</b> pulls in and the <b>heater</b> runs. The switch only drives the coil (A1·A2); heater power must go through the main contacts (L1→T1, L2→T2)."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"sw1",type:"sw",x:290,y:430,label:"SW1"},{id:"mc1",type:"mc",x:450,y:220,label:"MC"},{id:"ht1",type:"heater",x:800,y:400,label:L2("전열기","Heater")}],
   steps:[{set:{sw1:0},exp:{mc1:0,ht1:0}},{set:{sw1:1},exp:{mc1:1,ht1:1}},{set:{sw1:0},exp:{mc1:0,ht1:0}}],
   hint:L2("조작회로: L → SW1 → A1, A2 → N. 주회로: L → L1, T1 → 전열기 → T2, L2 → N. 단자대로 L·N을 나눠 쓰면 깔끔해요.","Control: L → SW1 → A1, A2 → N. Main: L → L1, T1 → heater → T2, L2 → N. Use a terminal block to share L and N."),
   tip:L2("<b>현장 한마디</b> 작은 스위치로 큰 부하를 직접 켜면 스위치 접점이 타요. 그래서 스위치는 코일만 움직이고, 큰 전류는 MC 주접점이 맡는 거예요. MC 교체할 땐 코일 전압부터 확인!","<b>From the field</b> A small switch carrying a big load burns its contacts. The switch only moves the coil; the contactor's main contacts carry the current. When replacing a contactor, check the coil voltage first!")},
- {id:"2-2",ch:2,title:L2("운전·정지 표시등","Run and stop pilot lamps"),
+ {id:"2-2",sol:[["brk.L","sw1.1"],["sw1.2","mc1.A1"],["mc1.A2","brk.N"],["brk.L","mc1.L1"],["mc1.T1","ht1.1"],["ht1.2","mc1.T2"],["mc1.L2","brk.N"],["brk.L","mc1.13"],["mc1.14","rl.X1"],["rl.X2","brk.N"],["brk.L","mc1.21"],["mc1.22","gl.X1"],["gl.X2","brk.N"]],ch:2,title:L2("운전·정지 표시등","Run and stop pilot lamps"),
   desc:L2("2-1 회로에 표시등을 더해요. MC가 붙으면 <b>RL(빨강, 운전)</b>, 떨어져 있으면 <b>GL(초록, 정지)</b>이 켜지게 하세요. MC 보조접점 <b>13-14(a접점)</b>, <b>21-22(b접점)</b>을 써 보세요.","Add pilot lamps to 2-1. <b>RL (red, running)</b> lights while the contactor is in, <b>GL (green, stopped)</b> while it is out. Use the auxiliary contacts <b>13-14 (NO)</b> and <b>21-22 (NC)</b>."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"sw1",type:"sw",x:250,y:440,label:"SW1"},{id:"mc1",type:"mc",x:420,y:220,label:"MC"},{id:"ht1",type:"heater",x:820,y:420,label:L2("전열기","Heater")},{id:"rl",type:"pl",x:770,y:150,col:"r",label:"RL"},{id:"gl",type:"pl",x:890,y:150,col:"g",label:"GL"}],
   steps:[{set:{sw1:0},exp:{mc1:0,ht1:0,rl:0,gl:1}},{set:{sw1:1},exp:{mc1:1,ht1:1,rl:1,gl:0}},{set:{sw1:0},exp:{mc1:0,ht1:0,rl:0,gl:1}}],
   hint:L2("L → 13 → 14 → RL → N, L → 21 → 22 → GL → N. a접점(13-14)은 MC가 붙을 때 닫히고, b접점(21-22)은 떨어져 있을 때 닫혀 있어요.","L → 13 → 14 → RL → N and L → 21 → 22 → GL → N. The NO contact (13-14) closes when the contactor pulls in; the NC contact (21-22) is closed while it is out."),
   tip:L2("<b>현장 한마디</b> 감시반에서 RL·GL만 보고 설비 상태를 판단해요. 표시등 배선이 틀리면 멀쩡한 설비를 '정지'로 착각하니, 표시등도 본회로만큼 중요해요.","<b>From the field</b> Control rooms judge equipment by its RL/GL lamps alone. Miswired pilot lamps make a running machine look stopped, so treat them as seriously as the main circuit.")},
- {id:"2-3",ch:2,title:L2("두 곳에서 켜기 (병렬)","Two switches, either one (parallel)"),
+ {id:"2-3",sol:[["brk.L","sw1.1"],["sw1.1","sw2.1"],["sw1.2","sw2.2"],["sw2.2","mc1.A1"],["mc1.A2","brk.N"],["brk.L","mc1.L1"],["mc1.T1","ht1.1"],["ht1.2","mc1.T2"],["mc1.L2","brk.N"]],ch:2,title:L2("두 곳에서 켜기 (병렬)","Two switches, either one (parallel)"),
   desc:L2("<b>SW1</b>이나 <b>SW2</b> 중 <b>하나만 켜도</b> MC가 붙고 전열기가 가열되게 하세요. 둘 다 꺼야 멈춰요.","<b>Either SW1 or SW2</b> pulls in the contactor and runs the heater. It stops only when both are off."),
   comps:[{id:"brk",type:"brk",x:60,y:170},{id:"sw1",type:"sw",x:240,y:440,label:"SW1"},{id:"sw2",type:"sw",x:380,y:440,label:"SW2"},{id:"mc1",type:"mc",x:520,y:220,label:"MC"},{id:"ht1",type:"heater",x:830,y:420,label:L2("전열기","Heater")}],
   steps:[{set:{sw1:0,sw2:0},exp:{mc1:0,ht1:0}},{set:{sw1:1},exp:{mc1:1,ht1:1}},{set:{sw1:0,sw2:1},exp:{mc1:1,ht1:1}},{set:{sw1:1},exp:{mc1:1,ht1:1}},{set:{sw1:0,sw2:0},exp:{mc1:0,ht1:0}}],
   hint:L2("두 스위치를 나란히(병렬로): 두 스위치의 1번끼리, 2번끼리 이어요. 한쪽 1번에 L, 한쪽 2번에서 A1. 주회로는 2-1과 같아요.","Put the switches in parallel: join their 1 terminals together and their 2 terminals together. L to one 1, A1 from one 2. The main circuit is the same as 2-1."),
-  tip:L2("<b>현장 한마디</b> 병렬은 'OR', 직렬은 'AND'. 시퀀스는 결국 이 두 가지의 조합이에요. 다음 장 자기유지도 결국 '병렬'로 만들어요.","<b>From the field</b> Parallel means OR, series means AND. Every sequence circuit is built from these two. Next chapter's self-holding circuit is just a clever parallel.")}
+  tip:L2("<b>현장 한마디</b> 병렬은 'OR', 직렬은 'AND'. 시퀀스는 결국 이 두 가지의 조합이에요. 다음 장 자기유지도 결국 '병렬'로 만들어요.","<b>From the field</b> Parallel means OR, series means AND. Every sequence circuit is built from these two. Next chapter's self-holding circuit is just a clever parallel.")},
+ {id:"3-1",ch:3,sol:[["brk.L","pb1.1"],["pb1.2","x.2"],["x.7","brk.N"],["brk.L","x.1"],["x.3","rl.X1"],["rl.X2","brk.N"]],title:L2("누르는 동안만 (촌동)","Only while pressed (inching)"),
+  desc:L2("<b>PB1</b>을 누르고 있는 동안만 릴레이 <b>X</b>가 동작하고 <b>RL</b>이 켜지게 하세요. 표시등은 X의 <b>a접점</b>으로 켜요.","While <b>PB1</b> is held, relay <b>X</b> pulls in and <b>RL</b> lights. Drive the lamp through an <b>NO contact</b> of X."),
+  comps:[{id:"brk",type:"brk",x:60,y:170},{id:"pb1",type:"pb",kind:"on",x:300,y:430,label:"PB1"},{id:"x",type:"ry",x:480,y:200,label:"X"},{id:"rl",type:"pl",col:"r",x:820,y:470,label:"RL"}],
+  steps:[{set:{pb1:0},exp:{x:0,rl:0}},{set:{pb1:1},exp:{x:1,rl:1}},{set:{pb1:0},exp:{x:0,rl:0}}],
+  hint:L2("조작: L → PB1 → X의 2번, X의 7번 → N (2-7이 코일). 표시등: L → X의 1번, X의 3번 → RL → N (1-3이 a접점).","Control: L → PB1 → X pin 2, X pin 7 → N (2-7 is the coil). Lamp: L → X pin 1, X pin 3 → RL → N (1-3 is NO)."),
+  tip:L2("<b>현장 한마디</b> 8핀 릴레이는 '2-7 코일, 1·8 공통'만 외우면 반은 끝나요. 공통 1에서 3은 a, 4는 b. 공통 8에서 6은 a, 5는 b. 릴레이 윗면에 그림이 있으니 꽂기 전에 꼭 확인!","<b>From the field</b> Remember '2-7 coil, 1 and 8 common' and you are halfway there. From common 1: 3 is NO, 4 is NC. From common 8: 6 is NO, 5 is NC. The diagram is printed on top of the relay, so check it before plugging in.")},
+ {id:"3-2",ch:3,sol:[["brk.L","pb0.1"],["pb0.2","pb1.1"],["pb1.2","x.2"],["x.7","brk.N"],["pb0.2","x.1"],["x.3","x.2"],["brk.L","x.8"],["x.6","rl.X1"],["rl.X2","brk.N"]],title:L2("자기유지","Self-holding"),
+  desc:L2("<b>PB1</b>을 잠깐 눌렀다 떼도 <b>X</b>가 계속 동작하고(자기유지) <b>RL</b>이 켜져 있게 하세요. <b>PB0</b>을 누르면 멈춰야 해요.","A short press of <b>PB1</b> keeps <b>X</b> running (self-holding) with <b>RL</b> lit. <b>PB0</b> stops it."),
+  comps:[{id:"brk",type:"brk",x:60,y:170},{id:"pb0",type:"pb",kind:"off",x:240,y:430,label:"PB0"},{id:"pb1",type:"pb",kind:"on",x:360,y:430,label:"PB1"},{id:"x",type:"ry",x:520,y:200,label:"X"},{id:"rl",type:"pl",col:"r",x:830,y:470,label:"RL"}],
+  steps:[{set:{pb0:0,pb1:0},exp:{x:0,rl:0}},{set:{pb1:1},exp:{x:1,rl:1}},{set:{pb1:0},exp:{x:1,rl:1}},{set:{pb0:1},exp:{x:0,rl:0}},{set:{pb0:0},exp:{x:0,rl:0}}],
+  hint:L2("L → PB0(b) → PB1(a) → X의 2번, X의 7번 → N. PB1과 나란히(병렬로) X의 1-3 a접점을 달면 자기유지가 돼요. RL은 남은 8-6 a접점으로: L → 8번, 6번 → RL → N.","L → PB0 (NC) → PB1 (NO) → X pin 2, X pin 7 → N. Put X's 1-3 NO contact in parallel with PB1 to hold. RL uses the other NO contact: L → pin 8, pin 6 → RL → N."),
+  tip:L2("<b>현장 한마디</b> 정지 버튼(b접점)은 늘 회로 맨 앞에 직렬로! 그래야 어떤 상태에서든 누르면 바로 멈춰요. 기동 버튼과 자기유지 접점은 '병렬', 정지 버튼은 '직렬'.","<b>From the field</b> The stop button (NC) always goes first, in series, so it stops the circuit from any state. Start button and holding contact: parallel. Stop button: series.")},
+ {id:"3-3",ch:3,sol:[["brk.L","pb0.1"],["pb0.2","pb1.1"],["pb1.2","x.2"],["x.7","brk.N"],["pb0.2","x.1"],["x.3","x.2"],["brk.L","x.8"],["x.6","rl.X1"],["rl.X2","brk.N"],["x.5","gl.X1"],["gl.X2","brk.N"]],title:L2("운전·정지 표시 (c접점 활용)","Run and stop lamps (changeover contact)"),
+  desc:L2("3-2 회로에 표시등을 더해요. X가 동작하면 <b>RL(운전)</b>, 멈춰 있으면 <b>GL(정지)</b>이 켜지게 하세요. 접점이 모자라면 공통 8번을 같이 쓰세요.","Add lamps to 3-2: <b>RL (running)</b> while X is in, <b>GL (stopped)</b> while it is out. Short on contacts? Share common pin 8."),
+  comps:[{id:"brk",type:"brk",x:60,y:170},{id:"pb0",type:"pb",kind:"off",x:240,y:430,label:"PB0"},{id:"pb1",type:"pb",kind:"on",x:360,y:430,label:"PB1"},{id:"x",type:"ry",x:520,y:200,label:"X"},{id:"rl",type:"pl",col:"r",x:770,y:470,label:"RL"},{id:"gl",type:"pl",col:"g",x:890,y:470,label:"GL"}],
+  steps:[{set:{pb0:0,pb1:0},exp:{x:0,rl:0,gl:1}},{set:{pb1:1},exp:{x:1,rl:1,gl:0}},{set:{pb1:0},exp:{x:1,rl:1,gl:0}},{set:{pb0:1},exp:{x:0,rl:0,gl:1}},{set:{pb0:0},exp:{x:0,rl:0,gl:1}}],
+  hint:L2("자기유지는 1-3(a)으로. 공통 8번에 L을 주고 8-6(a) → RL → N, 8-5(b) → GL → N. 한 공통(8번)에서 a와 b를 같이 꺼내 쓰는 게 핵심이에요.","Hold with 1-3 (NO). Feed L to common 8, then 8-6 (NO) → RL → N and 8-5 (NC) → GL → N. One common, both contacts."),
+  tip:L2("<b>현장 한마디</b> 8핀 릴레이는 c접점이 2개예요. 공통 하나에서 a·b가 같이 나오니, 공통에 어떤 전원을 넣을지 먼저 정하고 배선하세요.","<b>From the field</b> An 8-pin relay has two changeover contacts. NO and NC share one common, so decide what feeds each common before you start.")},
+ {id:"3-4",ch:3,sol:[["brk.L","pb0.1"],["pb0.2","x1.8"],["pb0.2","x2.8"],["x2.5","pb1.1"],["pb1.2","x1.2"],["x2.5","x1.1"],["x1.3","x1.2"],["x1.7","brk.N"],["x1.5","pb2.1"],["pb2.2","x2.2"],["x1.5","x2.1"],["x2.3","x2.2"],["x2.7","brk.N"],["x1.6","rl.X1"],["rl.X2","brk.N"],["x2.6","yl.X1"],["yl.X2","brk.N"]],title:L2("인터록 (먼저 누른 쪽 우선)","Interlock (first one wins)"),
+  desc:L2("<b>PB1</b>은 X1, <b>PB2</b>는 X2를 자기유지로 켜요. 단, <b>한쪽이 동작 중이면 다른 쪽은 눌러도 안 켜지게</b>(인터록) 하고, <b>PB0</b>으로 둘 다 멈추게 하세요. RL은 X1, YL은 X2 표시예요.","<b>PB1</b> latches X1 and <b>PB2</b> latches X2, but <b>while one runs the other must not start</b> (interlock). <b>PB0</b> stops both. RL shows X1, YL shows X2."),
+  comps:[{id:"brk",type:"brk",x:60,y:170},{id:"pb0",type:"pb",kind:"off",x:220,y:440,label:"PB0"},{id:"pb1",type:"pb",kind:"on",x:330,y:440,label:"PB1"},{id:"pb2",type:"pb",kind:"on",x:440,y:440,label:"PB2"},{id:"x1",type:"ry",x:560,y:200,label:"X1"},{id:"x2",type:"ry",x:790,y:200,label:"X2"},{id:"rl",type:"pl",col:"r",x:640,y:480,label:"RL"},{id:"yl",type:"pl",col:"y",x:870,y:480,label:"YL"}],
+  steps:[{set:{pb0:0,pb1:0,pb2:0},exp:{x1:0,x2:0,rl:0,yl:0}},{set:{pb1:1},exp:{x1:1,x2:0,rl:1,yl:0}},{set:{pb1:0},exp:{x1:1,x2:0,rl:1,yl:0}},{set:{pb2:1},exp:{x1:1,x2:0,rl:1,yl:0}},{set:{pb2:0},exp:{x1:1,x2:0,rl:1,yl:0}},{set:{pb0:1},exp:{x1:0,x2:0,rl:0,yl:0}},{set:{pb0:0},exp:{x1:0,x2:0,rl:0,yl:0}},{set:{pb2:1},exp:{x1:0,x2:1,rl:0,yl:1}},{set:{pb2:0},exp:{x1:0,x2:1,rl:0,yl:1}},{set:{pb1:1},exp:{x1:0,x2:1,rl:0,yl:1}},{set:{pb1:0},exp:{x1:0,x2:1,rl:0,yl:1}},{set:{pb0:1},exp:{x1:0,x2:0,rl:0,yl:0}},{set:{pb0:0},exp:{x1:0,x2:0,rl:0,yl:0}}],
+  hint:L2("PB0 뒤에서 두 갈래로 나눠요. X1 쪽: X2의 b접점(8-5) → PB1과 X1의 1-3(병렬) → X1 코일(2-7). X2 쪽: X1의 b접점(8-5) → PB2와 X2의 1-3(병렬) → X2 코일. 각 릴레이 8번은 PB0 뒤에 물리고, 8-6(a)으로 표시등을 켜요.","Split into two branches after PB0. X1 branch: X2's NC (8-5) → PB1 parallel with X1's 1-3 → X1 coil (2-7). X2 branch: X1's NC (8-5) → PB2 parallel with X2's 1-3 → X2 coil. Feed both pin 8s from after PB0 and light the lamps with 8-6 (NO)."),
+  tip:L2("<b>현장 한마디</b> 인터록은 정·역 운전처럼 '둘이 동시에 붙으면 사고'인 곳에 꼭 넣어요. 실제 정역 회로는 전기적 인터록에 기계적 인터록까지 이중으로 걸어요.","<b>From the field</b> Interlocks go wherever two things must never run together, like forward/reverse. Real reversing starters use an electrical interlock plus a mechanical one.")}
 ];
 
 const MCX={A1:20,L1:62,L2:100,"13":146,"21":188};
@@ -244,6 +273,8 @@ const TERMS={
  mc:c=>{const o={};for(const k in MCX)o[k]=[c.x+MCX[k],c.y+14];for(const k in MCB)o[k]=[c.x+MCB[k],c.y+166];return o},
  heater:c=>({"1":[c.x+30,c.y+112],"2":[c.x+100,c.y+112]}),
  pl:c=>({X1:[c.x-22,c.y+52],X2:[c.x+22,c.y+52]}),
+ ry:c=>{const o={};[8,7,6,5].forEach((n,i)=>o[n]=[c.x+25+i*40,c.y+14]);[1,2,3,4].forEach((n,i)=>o[n]=[c.x+25+i*40,c.y+136]);return o},
+ pb:c=>({"1":[c.x+28,c.y+116],"2":[c.x+72,c.y+116]}),
  tb:c=>{const o={};for(let i=1;i<=(c.n||4);i++){o["t"+i]=[c.x+i*30-12,c.y+14];o["b"+i]=[c.x+i*30-12,c.y+62]}return o}
 };
 const COLORS=[["#8a4b1f",L2("갈색","Brown")],["#2f6fd6",L2("청색","Blue")],["#8d949a",L2("회색","Grey")],["#2a2a2a",L2("흑색","Black")],["#d9b21a",L2("황색","Yellow")]];
@@ -285,9 +316,63 @@ function snd(k){
 const allComps=()=>G.p.comps.concat(G.extra);
 function rebuildT(){G.T={};for(const c of allComps())for(const [k,v] of Object.entries(TERMS[c.type](c)))G.T[c.id+"."+k]=v}
 const LOADS=["lamp","heater","pl"];
+function wireLinked(a,b){
+  const P={},f=x=>{while(P[x]!==x){P[x]=P[P[x]];x=P[x]}return x};for(const k in G.T)P[k]=k;
+  const u=(x,y)=>{if(P[x]!==undefined&&P[y]!==undefined)P[f(x)]=f(y)};
+  G.wires.forEach(w=>u(w.a,w.b));
+  for(const c of G.extra)if(c.type==="tb")for(let i=1;i<=(c.n||4);i++)u(c.id+".t"+i,c.id+".b"+i);
+  return P[a]!==undefined&&P[b]!==undefined&&f(a)===f(b);
+}
+const SYM={lamp:[[["1","2"]]],heater:[[["1","2"]]],sw:[[["1","2"]]],pb:[[["1","2"]]],pl:[[["X1","X2"]]],
+ mc:[[["A1","A2"]],[["L1","L2"],["T1","T2"]]],ry:[[["2","7"]],[["1","8"],["3","6"],["4","5"]]]};
+function userNet(skip){
+  const P={},f=x=>{while(P[x]!==x){P[x]=P[P[x]];x=P[x]}return x};for(const k in G.T)P[k]=k;
+  const u=(x,y)=>{if(P[x]!==undefined&&P[y]!==undefined)P[f(x)]=f(y)};
+  G.wires.forEach((w,i)=>{if(i!==skip)u(w.a,w.b)});
+  for(const c of G.extra)if(c.type==="tb")for(let i=1;i<=(c.n||4);i++)u(c.id+".t"+i,c.id+".b"+i);
+  return f;
+}
+function diagnose(){
+  const sol=G.p.sol||[];if(!sol.length)return null;
+  let maps=[{}];
+  for(const c of G.p.comps)for(const sw of SYM[c.type]||[]){if(maps.length>=2048)break;const nx=[];for(const m of maps){nx.push(m);const m2=Object.assign({},m);for(const [a,b] of sw){m2[c.id+"."+a]=c.id+"."+b;m2[c.id+"."+b]=c.id+"."+a}nx.push(m2)}maps=nx}
+  const tbs=new Set(G.extra.filter(c=>c.type==="tb").map(c=>c.id)),real=k=>!tbs.has(k.split(".")[0]);
+  const f=userNet(-1);let best=null;
+  for(const m of maps){
+    const S=sol.map(([a,b])=>[m[a]||a,m[b]||b]);
+    const Q={},g=x=>{while(Q[x]!==x)x=Q[x];return x};for(const k in G.T)Q[k]=k;S.forEach(([a,b])=>{Q[g(a)]=g(b)});
+    const nets={};for(const k in G.T)if(real(k)){const r=f(k);(nets[r]=nets[r]||new Set()).add(g(k))}
+    const mixed=Object.keys(nets).filter(r=>nets[r].size>1),missing=S.filter(([a,b])=>f(a)!==f(b));
+    const sc=mixed.length*3+missing.length;
+    if(!best||sc<best.sc)best={sc,S,g,mixed,missing};if(sc===0)break;
+  }
+  const bad=[];
+  G.wires.forEach((w,i)=>{if(real(w.a)&&real(w.b)&&best.g(w.a)!==best.g(w.b))bad.push(i)});
+  for(const root of best.mixed){
+    const idx=G.wires.map((w,i)=>i).filter(i=>f(G.wires[i].a)===root);let hit=idx.some(i=>bad.includes(i))?1:0;if(hit)continue;
+    for(const i of idx){
+      const h=userNet(i),w=G.wires[i];if(h(w.a)===h(w.b))continue;
+      const side=x=>{const s=new Set();for(const k in G.T)if(real(k)&&f(k)===root&&h(k)===h(x))s.add(best.g(k));return s};
+      const A=side(w.a),B=side(w.b);if(A.size&&B.size&&![...A].some(v=>B.has(v))){bad.push(i);hit=1}
+    }
+    if(!hit)bad.push(...idx);
+  }
+  return {bad:[...new Set(bad)],missing:best.missing};
+}
+function nextGhost(){const d=diagnose();return d&&d.missing.find(([a,b])=>!G.ghost.some(g=>(g[0]===a&&g[1]===b)||(g[0]===b&&g[1]===a)))}
+function failModal(n){
+  modal(`<h2>${t("failT")(n)}</h2><p>${t("fail")(n)}</p><div class="row"><button data-a="x">${t("close")}</button>${(G.p.sol||[]).length?`<button class="pri" data-a="findbad">${t("findBad")}</button>`:""}</div>`);
+}
+function findBad(){
+  const d=diagnose();
+  if(!d||(!d.bad.length&&!d.missing.length)){toast(t("badNone"),5000);return}
+  adThen(()=>{G.usedX=true;$("modal").classList.remove("on");
+    if(d.bad.length){G.bad=d.bad;render();snd("fail");toast(t("badN")(d.bad.length),6000)}
+    else{G.ghost.push(d.missing[0]);render();toast(t("badMiss"),5000)}});
+}
 function sim(st,forceOn){
   const on=forceOn||G.brk==="ON";
-  let mc={};for(const c of allComps())if(c.type==="mc")mc[c.id]=0;
+  let mc={};for(const c of allComps())if(c.type==="mc"||c.type==="ry")mc[c.id]=(G.coil||{})[c.id]||0;
   let r;
   for(let it=0;it<10;it++){
     const P={},find=a=>{while(P[a]!==a){P[a]=P[P[a]];a=P[a]}return a},uni=(a,b)=>{P[find(a)]=find(b)};
@@ -299,6 +384,8 @@ function sim(st,forceOn){
       if(c.type==="sw"&&st[id])E(id+".1",id+".2",-1);
       if(c.type==="sw3")E(id+".0",id+"."+(st[id]?"3":"1"),-1);
       if(c.type==="tb")for(let i=1;i<=(c.n||4);i++)E(id+".t"+i,id+".b"+i,-1);
+      if(c.type==="pb"&&(c.kind==="off"?!st[id]:st[id]))E(id+".1",id+".2",-1);
+      if(c.type==="ry"){if(mc[id]){E(id+".1",id+".3",-1);E(id+".8",id+".6",-1)}else{E(id+".1",id+".4",-1);E(id+".8",id+".5",-1)}}
       if(c.type==="mc"){if(mc[id]){E(id+".L1",id+".T1",-1);E(id+".L2",id+".T2",-1);E(id+".13",id+".14",-1)}else E(id+".21",id+".22",-1)}
     }
     const L=find("brk.L"),N=find("brk.N"),short=on&&L===N;
@@ -308,6 +395,7 @@ function sim(st,forceOn){
       if(c.type==="lamp"||c.type==="heater")lit[c.id]=across(c.id+".1",c.id+".2");
       if(c.type==="pl")lit[c.id]=across(c.id+".X1",c.id+".X2");
       if(c.type==="mc")nmc[c.id]=across(c.id+".A1",c.id+".A2")?1:0;
+      if(c.type==="ry")nmc[c.id]=across(c.id+".2",c.id+".7")?1:0;
     }
     for(const k in nmc)lit[k]=nmc[k];
     r={short,lit,L,N,find,edges,on,mc:nmc};
@@ -315,6 +403,7 @@ function sim(st,forceOn){
     if(Object.keys(nmc).every(k=>nmc[k]===mc[k]))break;
     mc=nmc;
   }
+  G.coil=r.short?{}:r.mc;
   return r;
 }
 function shortPath(r){
@@ -405,10 +494,29 @@ function drawComp(c,r){
       <text x="${x+65}" y="${y-10}" text-anchor="middle" font-size="15" font-weight="800" fill="#2b2013">${lab}</text>`;
   }
   if(c.type==="pl"){
-    const on=r.lit[c.id],col=c.col==="r"?["#ff3b2f","#5a1f1b"]:["#3bd16f","#1d4a2c"];
+    const on=r.lit[c.id],col=c.col==="r"?["#ff3b2f","#5a1f1b"]:c.col==="y"?["#ffd21f","#5a4a12"]:["#3bd16f","#1d4a2c"];
     return `<rect x="${x-36}" y="${y-38}" width="72" height="72" rx="10" fill="#2f353a" stroke="#555"/>
       <circle cx="${x}" cy="${y-2}" r="22" fill="${on?col[0]:col[1]}" stroke="#111" stroke-width="2" ${on?'filter="url(#gl)"':""}/>
       <text x="${x}" y="${y-48}" text-anchor="middle" font-size="15" font-weight="800" fill="#2b2013">${lab}</text>`;
+  }
+  if(c.type==="ry"){
+    const on=r.lit[c.id],ko=save.lang==="ko";
+    return `<rect x="${x}" y="${y-58}" width="170" height="40" rx="6" fill="#fffdf6" stroke="#b8ad95"/>
+      <text x="${x+85}" y="${y-42}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333">${ko?"코일":"Coil"} 2-7 · a 1-3, 8-6</text>
+      <text x="${x+85}" y="${y-26}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333">b 1-4, 8-5 · ${ko?"공통":"COM"} 1, 8</text>
+      <rect x="${x}" y="${y}" width="170" height="150" rx="10" fill="#d9dde1" stroke="#7d868e" stroke-width="2"/>
+      <circle cx="${x+85}" cy="${y+75}" r="38" fill="${on?"#3a3030":"#f3efe4"}" stroke="#8a8478" stroke-width="2"/>
+      <text x="${x+85}" y="${y+82}" text-anchor="middle" font-size="20" font-weight="800" fill="${on?"#ff8a7a":"#2b2013"}">${lab}</text>
+      <circle cx="${x+152}" cy="${y+60}" r="6" fill="${on?"#ff4d3a":"#6d5f5c"}" ${on?'filter="url(#gl)"':""}/>
+      <text x="${x+152}" y="${y+82}" text-anchor="middle" font-size="9" fill="#555">8P</text>`;
+  }
+  if(c.type==="pb"){
+    const off=c.kind==="off",col=off?["#e2402f","#9a2418"]:["#2fb85f","#1c7a3d"];
+    return `<rect x="${x}" y="${y}" width="100" height="98" rx="10" fill="#fbfbf8" stroke="#a9a9a2" stroke-width="2"/>
+      <g class="clk" data-pb="${c.id}"><circle cx="${x+50}" cy="${y+42}" r="36" fill="transparent"/><circle cx="${x+50}" cy="${y+42}" r="31" fill="#d7d7d2" stroke="#999" stroke-width="2"/>
+      <circle cx="${x+50}" cy="${y+42}" r="${s?21:26}" fill="${col[0]}" stroke="${col[1]}" stroke-width="3"/></g>
+      <text x="${x+50}" y="${y+90}" text-anchor="middle" font-size="11" fill="#666">${off?"b (NC)":"a (NO)"}</text>
+      <text x="${x+50}" y="${y-10}" text-anchor="middle" font-size="15" font-weight="800" fill="#2b2013">${lab}</text>`;
   }
   if(c.type==="tb"){
     const n=c.n||4;let h=`<rect class="mv${G.sel===c.id?" sel":""}" data-mv="${c.id}" x="${x}" y="${y}" width="${n*30+6}" height="76" rx="6" fill="#3a3f44" stroke="#22262a" stroke-width="2"/>`;
@@ -426,6 +534,8 @@ function render(){
    <rect x="0" y="0" width="1000" height="56" fill="#b99467"/><text x="980" y="36" text-anchor="end" font-size="14" fill="#5b4321" font-weight="700">${save.lang==="ko"?"천장":"Ceiling"}</text>`;
   for(const c of allComps())h+=drawComp(c,r);
   G.wires.forEach((w,i)=>{const d=wirePath(w);h+=`<path class="whit" data-w="${i}" d="${d}"/><path class="wire${G.bad.includes(i)?" bad":""}" d="${d}" stroke="${COLORS[w.c][0]}" stroke-width="6"/>`});
+  G.ghost=G.ghost.filter(([a,b])=>!wireLinked(a,b));
+  G.ghost.forEach(([a,b],i)=>{const A=G.T[a],B=G.T[b],pp=[A,B];h+=`<path class="ghost" d="${polyD(pp)}"/><circle class="gdot" cx="${A[0]}" cy="${A[1]}" r="11"/><circle class="gdot" cx="${B[0]}" cy="${B[1]}" r="11"/>`});
   for(const c of allComps())for(const [k,[x,y]] of Object.entries(TERMS[c.type](c)))
     h+=screw(c.id+"."+k,x,y,c.type==="tb"?"":k,c.type==="brk"?(k==="L"?"#8a2c10":"#1f4fa8"):null);
   $("layer").innerHTML=h;drawPrev();
@@ -445,8 +555,8 @@ function toast(m,ms=2600){const e=$("toast");e.innerHTML=m;e.classList.add("on")
 function stepText(s){
   if(s.txt)return tx(s.txt);
   const C=id=>allComps().find(c=>c.id===id);
-  const a=Object.entries(s.set).map(([k,v])=>`${tx(C(k).label)} ${v?t("on"):t("offv")}`).join(", ");
-  const b=Object.entries(s.exp).map(([k,v])=>{const c=C(k);const w=c.type==="mc"?(v?t("mcOn"):t("mcOff")):c.type==="heater"?(v?t("heat"):t("cold")):(v?t("lit"):t("unlit"));return `${tx(c.label)} ${w}`}).join(", ");
+  const a=Object.entries(s.set).map(([k,v])=>`${tx(C(k).label)} ${C(k).type==="pb"?(v?t("press"):t("release")):(v?t("on"):t("offv"))}`).join(", ");
+  const b=Object.entries(s.exp).map(([k,v])=>{const c=C(k);const w=c.type==="mc"||c.type==="ry"?(v?t("mcOn"):t("mcOff")):c.type==="heater"?(v?t("heat"):t("cold")):(v?t("lit"):t("unlit"));return `${tx(c.label)} ${w}`}).join(", ");
   return `${a} → ${b}`;
 }
 function drawSteps(m={},now=-1){$("steps").innerHTML=G.p.steps.map((s,i)=>`<li class="${m[i]||""}${i===now?" now":""}"><i>${m[i]==="ok"?"✓":m[i]==="no"?"✗":i+1}</i><span>${stepText(s)}</span></li>`).join("")}
@@ -455,8 +565,8 @@ function drawSteps(m={},now=-1){$("steps").innerHTML=G.p.steps.map((s,i)=>`<li c
 function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);window.scrollTo(0,0)}
 function openProblem(id){
   const p=PROBLEMS.find(x=>x.id===id);
-  G={p,T:{},wires:[],extra:[],sw:{},brk:"OFF",bad:[],hist:[],running:false,sel:null,n:0};
-  for(const c of p.comps)if(c.type==="sw"||c.type==="sw3")G.sw[c.id]=0;
+  G={p,T:{},wires:[],extra:[],sw:{},brk:"OFF",bad:[],hist:[],running:false,sel:null,n:0,ghost:[],usedX:false,coil:{}};
+  for(const c of p.comps)if(c.type==="sw"||c.type==="sw3"||c.type==="pb")G.sw[c.id]=0;
   rebuildT();pend=null;pendPts=[];
   fillProblem();$("wrap").classList.remove("tripped");drawSteps();render();show("sGame");
 }
@@ -481,21 +591,21 @@ async function runTest(){
   G.running=true;const marks={};let prev=null;
   for(let i=0;i<G.p.steps.length;i++){
     const s=G.p.steps[i];Object.assign(G.sw,s.set);drawSteps(marks,i);render();snd("click");
-    await sleep(750);if(G.brk!=="ON")return;
+    await sleep(G.p.steps.length>8?520:750);if(G.brk!=="ON")return;
     const r=sim(G.sw);if(r.short){marks[i]="no";drawSteps(marks);trip(r);return}
     let ok=true;
     for(const [k,v] of Object.entries(s.exp)){const got=r.lit[k]?1:0;if(v==="rec"){}else if(v==="flip"){if(prev===null||got===prev[k])ok=false}else if(got!==v)ok=false}
     prev=Object.fromEntries(Object.keys(s.exp).map(k=>[k,r.lit[k]?1:0]));
     marks[i]=ok?"ok":"no";drawSteps(marks,ok?-1:i);
-    if(!ok){G.running=false;snd("fail");toast(t("fail")(i+1),5000);return}
+    if(!ok){G.running=false;snd("fail");failModal(i+1);return}
     await sleep(250);
   }
   G.running=false;
-  const warn=neutralWarn(),stars=warn?2:3;
+  const warn=neutralWarn(),stars=(warn||G.usedX)?2:3;
   if(stars>(save.done[G.p.id]||0)){save.done[G.p.id]=stars;store()}
   snd("ok");
   const idx=PROBLEMS.findIndex(x=>x.id===G.p.id),nx=PROBLEMS[idx+1];
-  modal(`<h2>${t("pass")}</h2><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><p>${warn?t("warnN"):G.p.ch===1?t("perfect"):t("passMc")}</p>
+  modal(`<h2>${t("pass")}</h2><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><p>${warn?t("warnN"):G.usedX?t("usedX"):G.p.ch===1?t("perfect"):G.p.ch===3?t("passRy"):t("passMc")}</p>
    <div class="row"><button data-a="stay">${t("more")}</button>${nx?`<button class="pri" data-a="next" data-id="${nx.id}">${t("next")}</button>`:`<button class="pri" data-a="map">${t("levels")}</button>`}</div>`);
 }
 function modal(h){$("card").innerHTML=h;$("modal").classList.add("on")}
@@ -503,6 +613,8 @@ $("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(a==="skipyes"){const n=+b.dataset.n;adThen(()=>{save.unlock=save.unlock||{};save.unlock[n]=1;store();openMap();snd("ok");toastMap(t("unlocked")(n))});return}
   $("modal").classList.remove("on");
   if(a==="addone"){const f=adThen.f;adThen.f=null;f&&f();return}
+  if(a==="dunno"){giveGhost();return}
+  if(a==="findbad"){findBad();return}
   if(a==="next")openProblem(b.dataset.id);if(a==="map")openMap()});
 function toastMap(m){const d=document.createElement("div");d.className="toast on";d.style.position="fixed";d.innerHTML=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 
@@ -514,6 +626,7 @@ function boxOf(c){
     case "lamp":return [x-95,y-50,190,140];case "mc":return [x-5,y-5,220,205];
     case "heater":return [x,y-28,130,155];case "pl":return [x-40,y-60,80,130];
     case "tb":return [x,y-5,(c.n||4)*30+6,95];
+    case "ry":return [x-5,y-62,180,227];case "pb":return [x,y-28,100,160];
   }
 }
 function findSpot(w,h){
@@ -584,6 +697,9 @@ function tap(e){
     G.brk="ON";G.sel=null;render();const r=sim(G.sw);if(r.short){trip(r);return}
     runTest();return;
   }
+  const pb=e.target.closest("[data-pb]");
+  if(pb&&!pend){if(G.running)return;const id=pb.dataset.pb;G.sw[id]=1;snd("click");render();let r=sim(G.sw);if(r.short){trip(r);G.sw[id]=0;return}
+    clearTimeout(pb.tm);setTimeout(()=>{if(G.running)return;G.sw[id]=0;render();const r2=sim(G.sw);if(r2.short)trip(r2)},700);return}
   const sw=e.target.closest("[data-sw]");
   if(sw&&!pend){if(G.running)return;G.sw[sw.dataset.sw]^=1;snd("click");render();const r=sim(G.sw);if(r.short)trip(r);return}
   let tid=e.target.closest("[data-t]")?.dataset.t||nearTerm(pt,touch?30:14);
@@ -602,7 +718,15 @@ function tap(e){
 }
 $("undoBtn").onclick=()=>{if(!editable())return;const h=G.hist.pop();if(h){const o=JSON.parse(h);G.wires=o.w;G.extra=o.x;G.bad=[];G.sel=null;rebuildT();render()}};
 $("clearBtn").onclick=()=>{if(!editable()||!G.wires.length)return;pushHist();G.wires=[];G.bad=[];render()};
-$("hintBtn").onclick=()=>toast("💡 "+tx(G.p.hint),8000);
+function hintModal(){
+  modal(`<h2>${t("hintT")}</h2><div class="hintbox">${tx(G.p.hint)}</div><p class="hintx">${t("hintX")}</p>
+   <div class="row"><button data-a="x">${t("close")}</button><button class="pri" data-a="dunno">${G.usedX?t("dunno2"):t("dunno")}</button></div>`);
+}
+function giveGhost(){
+  const g=nextGhost();if(!g){$("modal").classList.remove("on");toast(t("allDone"),5000);return}
+  adThen(()=>{G.usedX=true;G.ghost.push(g);$("modal").classList.remove("on");render();snd("click");toast(t("ghostOk"),4000)});
+}
+$("hintBtn").onclick=hintModal;
 $("mapBtn2").onclick=()=>openMap();$("homeBtn").onclick=()=>openMap();
 function drawColors(){$("colors").innerHTML=t("color")+" "+COLORS.map((c,i)=>`<button data-c="${i}" title="${tx(c[1])}" aria-label="${tx(c[1])}" style="background:${c[0]}" class="${i===color?"on":""}"></button>`).join("")}
 $("colors").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;color=+b.dataset.c;drawColors()});
