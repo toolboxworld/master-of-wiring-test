@@ -91,7 +91,9 @@ h1,h2,h3{font-family:"Do Hyeon",-apple-system,"Apple SD Gothic Neo",sans-serif;f
 </section>
 
 <style>
-.game{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px 16px 24px;max-width:1500px;margin:0 auto}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px 16px 24px;max-width:2200px;margin:0 auto}
+.bscr{overflow:auto;max-height:calc(100dvh - 70px);-webkit-overflow-scrolling:touch}.bscr.z1{overflow:hidden}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;align-items:center;background:rgba(15,18,21,.82);border-radius:12px;padding:4px;z-index:5}.zoom button{min-width:34px;height:32px;border:0;border-radius:9px;background:#2c353d;color:#fff;font-size:17px;font-weight:800;cursor:pointer}.zoom span{color:#ffd28a;font-size:12px;font-weight:800;min-width:40px;text-align:center}
 .boardwrap{position:relative;border-radius:16px;overflow:hidden;background:#c9a578;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #bd{display:block;width:min(100%,calc((100dvh - 70px) * 1.6129));height:auto;margin:0 auto;touch-action:manipulation}
 .boardwrap{background:#cfab7c}
@@ -174,7 +176,8 @@ h1,h2,h3{font-family:"Do Hyeon",-apple-system,"Apple SD Gothic Neo",sans-serif;f
     <div>
       <div class="rot" data-t="rotate">폰은 가로로 돌리면 더 편해요. 두 손가락으로 확대도 돼요.</div>
       <div class="boardwrap" id="wrap">
-        <svg id="bd" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg"><g id="layer"></g><path id="prev"/></svg>
+        <div class="bscr" id="scr"><svg id="bd" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg"><g id="layer"></g><path id="prev"/></svg></div>
+        <div class="zoom" id="zoom"><button data-z="-" aria-label="zoom out">－</button><span id="zv">100%</span><button data-z="+" aria-label="zoom in">＋</button><button data-z="0" id="zfit">⤢</button></div>
         <div class="dim"></div>
         <div class="drawbar" id="drawbar"><button id="popBtn" data-t="popPt">꺾은 점 취소</button><button id="cancelBtn" data-t="cancelDraw">그리기 취소</button></div>
         <div class="drawbar" id="wirebar"><button id="delWBtn" data-t="delW">🗑 선 지우기</button><button id="unselBtn" data-t="unsel">선택 해제</button></div>
@@ -431,7 +434,7 @@ const PROBLEMS=[
 const MCX={A1:20,L1:62,L2:100,"13":146,"21":188};
 const MCB={A2:20,T1:62,T2:100,"14":146,"22":188};
 const TERMS={
- brk:c=>c.kind==="3w"?{L1:[c.x+22,c.y+178],L2:[c.x+53,c.y+178],L3:[c.x+84,c.y+178],PE:[c.x+116,c.y+178]}:c.kind==="3p"?{R:[c.x+22,c.y+178],S:[c.x+53,c.y+178],T:[c.x+84,c.y+178],N:[c.x+116,c.y+178]}:{L:[c.x+42,c.y+178],N:[c.x+96,c.y+178]},
+ brk:c=>c.kind==="3w"?{L1:[c.x+22,c.y+178],L2:[c.x+53,c.y+178],L3:[c.x+84,c.y+178],PE:[c.x+164,c.y+178]}:c.kind==="3p"?{R:[c.x+22,c.y+178],S:[c.x+53,c.y+178],T:[c.x+84,c.y+178],N:[c.x+116,c.y+178]}:{L:[c.x+42,c.y+178],N:[c.x+96,c.y+178]},
  mot:c=>c.pe?{U:[c.x-48,c.y+86],V:[c.x-12,c.y+86],W:[c.x+24,c.y+86],PE:[c.x+62,c.y+86]}:{U:[c.x-40,c.y+86],V:[c.x,c.y+86],W:[c.x+40,c.y+86]},
  fz:c=>({"1":[c.x+22,c.y+14],"3":[c.x+66,c.y+14],"2":[c.x+22,c.y+100],"4":[c.x+66,c.y+100]}),
  sw:c=>({"1":[c.x+30,c.y+118],"2":[c.x+72,c.y+118]}),
@@ -800,7 +803,7 @@ function neutralWarn(){
 /* ---------- geometry ---------- */
 const SN=10,snap=v=>Math.round(v/SN)*SN;
 function orth(prev,m){const x=snap(m[0]),y=snap(m[1]);return Math.abs(x-prev[0])>=Math.abs(y-prev[1])?[x,prev[1]]:[prev[0],y]}
-function autoPts(a,b,k){const A=G.T[a],B=G.T[b],lane=Math.min(608,Math.max(A[1],B[1])+26+(k%8)*8);return [[A[0],lane],[B[0],lane]]}
+function autoPts(a,b,k){const A=G.T[a],B=G.T[b],lane=Math.min(G.H-12,Math.max(A[1],B[1])+26+(k%8)*8);return [[A[0],lane],[B[0],lane]]}
 function finishPts(a,pts,b){
   const A=G.T[a],B=G.T[b];
   if(!pts.length)return autoPts(a,b,G.wires.length);
@@ -822,7 +825,8 @@ function drawComp(c,r){
   if(c.type==="brk"){
     const hy={ON:-34,OFF:34,TRIP:0}[G.brk];
     const p3=c.kind==="3p"||c.kind==="3w";
-    return `<path d="${p3?`M${x+22} ${y-60}V${y}M${x+53} ${y-60}V${y}M${x+84} ${y-60}V${y}M${x+116} ${y-60}V${y}`:`M${x+42} ${y-60}V${y}M${x+96} ${y-60}V${y}`}" stroke="#555" stroke-width="7"/>
+    const w3=c.kind==="3w";
+    return `${w3?`<path d="M${x+164} ${y-60}V${y+166}" stroke="#2e9e3e" stroke-width="7"/><path d="M${x+164} ${y-60}V${y+166}" stroke="#f2d23a" stroke-width="7" stroke-dasharray="10 10"/><text x="${x+178}" y="${y+60}" font-size="11" font-weight="800" fill="#2b6b2f" transform="rotate(90 ${x+178} ${y+60})">${save.lang==="ko"?"PE 접지 · 차단기 안 거침":"PE earth · bypasses breaker"}</text>`:""}<path d="${p3?`M${x+22} ${y-60}V${y}M${x+53} ${y-60}V${y}M${x+84} ${y-60}V${y}${w3?"":`M${x+116} ${y-60}V${y}`}`:`M${x+42} ${y-60}V${y}M${x+96} ${y-60}V${y}`}" stroke="#555" stroke-width="7"/>
       <text x="${x+69}" y="${y-70}" text-anchor="middle" font-size="13" fill="#3b2a14" font-weight="700">${c.kind==="3w"?(save.lang==="ko"?"3상 3선식 220V (3P3W)":"3-phase 3-wire 220V"):p3?(save.lang==="ko"?"3상 4선식 380/220V":"3-phase 4-wire 380/220V"):(save.lang==="ko"?"전원 220V":"Supply 220V")}</text>
       <rect x="${x}" y="${y}" width="138" height="160" rx="10" fill="#e9ebee" stroke="#9aa3ab" stroke-width="2"/>
       <rect x="${x+44}" y="${y+40}" width="50" height="86" rx="6" fill="#2d3237"/>
@@ -1036,8 +1040,8 @@ function render(){
   let h=`<defs><radialGradient id="halo"><stop offset="0" stop-color="#fff2a8" stop-opacity=".85"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/></radialGradient>
    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
    <pattern id="ply" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#cfab7c"/><circle cx="20" cy="20" r="2.2" fill="#a98656"/></pattern></defs>
-   <rect width="1000" height="620" fill="url(#ply)"/>
-   <rect x="0" y="0" width="1000" height="56" fill="#b99467"/><text x="980" y="36" text-anchor="end" font-size="14" fill="#5b4321" font-weight="700">${save.lang==="ko"?"천장":"Ceiling"}</text>`;
+   <rect width="${G.W}" height="${G.H}" fill="url(#ply)"/>
+   <rect x="0" y="0" width="${G.W}" height="56" fill="#b99467"/><text x="${G.W-20}" y="36" text-anchor="end" font-size="14" fill="#5b4321" font-weight="700">${save.lang==="ko"?"천장":"Ceiling"}</text>`;
   for(const c of allComps())h+=drawComp(c,r);
   G.wires.forEach((w,i)=>{const d=wirePath(w);h+=`<path class="whit" data-w="${i}" d="${d}"/><path class="wire${G.bad.includes(i)?" bad":""}" d="${d}" stroke="${COLORS[w.c][0]}" stroke-width="6"/>${w.c===5&&!G.bad.includes(i)?`<path class="wire" d="${d}" stroke="#e8d21d" stroke-width="6" stroke-dasharray="7 9" stroke-linecap="butt"/>`:""}`});
   {const LG=[];h=h.replace(/<g class="lg"[^>]*>[\s\S]*?<\/g>/g,m=>{LG.push(m);return""});h+=LG.join("")}
@@ -1046,13 +1050,13 @@ function render(){
     h+=`<text x="16" y="36" font-size="13" font-weight="800" fill="#4a3517">${G.src.length===4?t("voltLeg3"):G.src.length===3?t("voltLeg3w"):t("voltLeg")}</text>`;
   }
   for(const id in (r.over||{})){const c=allComps().find(q=>q.id===id),b=boxOf(c);h+=`<g style="pointer-events:none"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="10" fill="rgba(255,60,40,.18)" stroke="#ff3b2f" stroke-width="3" stroke-dasharray="8 6"/><text x="${b[0]+b[2]/2}" y="${b[1]+18}" text-anchor="middle" font-size="14" font-weight="900" fill="#c0392b">⚠ 380V!</text></g>`}
-  if(G.brk==="ON")h+=`<text x="560" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#a3221a">${t("liveB")}</text>`;
+  if(G.brk==="ON")h+=`<text x="${Math.round(G.W*.56)}" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#a3221a">${t("liveB")}</text>`;
   if(G.wsel!=null&&G.wires[G.wsel]){
     const w=G.wires[G.wsel],full=[G.T[w.a],...w.pts,G.T[w.b]];h+=`<path class="wsel" d="${polyD(full)}"/>`;
     for(let k=0;k<full.length-1;k++){const A=full[k],B=full[k+1];if(Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])<24)continue;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;h+=`<rect class="seg" data-seg="${k}" x="${mx-8}" y="${my-8}" width="16" height="16" rx="3"/>`}
   }
   G.ghost=G.ghost.filter(([a,b])=>!wireLinked(a,b));
-  if(G.ghost.length)h+=`<text x="16" y="608" font-size="13" font-weight="800" fill="#3a2a10">${G.src.length===4?t("gLeg3"):G.src.length===3?t("gLeg3w"):t("gLeg")}</text>`;
+  if(G.ghost.length)h+=`<text x="16" y="${G.H-12}" font-size="13" font-weight="800" fill="#3a2a10">${G.src.length===4?t("gLeg3"):G.src.length===3?t("gLeg3w"):t("gLeg")}</text>`;
   G.ghost.forEach(([a,b,k],i)=>{const A=G.T[a],B=G.T[b],pp=[A,B];h+=`<path class="ghost g${k||"C"}" d="${polyD(pp)}"/><circle class="gdot" cx="${A[0]}" cy="${A[1]}" r="11"/><circle class="gdot" cx="${B[0]}" cy="${B[1]}" r="11"/>`});
   for(const c of allComps())for(const [k,[x,y]] of Object.entries(TERMS[c.type](c)))
     h+=screw(c.id+"."+k,x,y,c.type==="tb"?"":k,c.type==="brk"?({L:"#8a2c10",N:"#1f4fa8",R:"#8a2c10",S:"#222",T:"#5d656b",L1:"#8a2c10",L2:"#222",L3:"#5d656b",PE:"#1e7a34"}[k]):/^E\d*$/.test(k)?"#1e7a34":null);
@@ -1094,15 +1098,21 @@ function drawSteps(m={},now=-1){$("steps").innerHTML=G.p.steps.map((s,i)=>`<li c
 
 /* ---------- flow ---------- */
 function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);window.scrollTo(0,0)}
+const ZL=[1,1.25,1.5,1.75,2];
+function sizeBoard(){if(!G||!G.W)return;const sc=$("scr"),av=sc.parentElement.clientWidth;if(!av)return;const sh=matchMedia("(orientation:landscape) and (max-height:600px)").matches?50:70;
+  const fit=Math.min(av,(innerHeight-sh)*G.W/G.H),z=save.zoom||1;$("bd").style.width=Math.round(fit*z)+"px";sc.classList.toggle("z1",z===1);$("zv").textContent=Math.round(z*100)+"%"}
+addEventListener("resize",sizeBoard);
 function openProblem(id){
   const p=PROBLEMS.find(x=>x.id===id);
+  const K=p.ch>=2?1.3:1;if(p._k==null){p.comps.forEach(c=>{c.x=Math.round(c.x*K);c.y=Math.round(56+(c.y-56)*K)});p._k=K}
   const pinned=G&&G.pin;
-  G={pin:pinned,usedAll:false,p,T:{},wires:[],extra:[],sw:{},brk:"OFF",bad:[],hist:[],fut:[],running:false,sel:null,wsel:null,n:0,ghost:[],usedX:false,coil:{}};
+  G={pin:pinned,usedAll:false,p,T:{},wires:[],extra:[],sw:{},brk:"OFF",bad:[],hist:[],fut:[],running:false,sel:null,wsel:null,n:0,ghost:[],usedX:false,coil:{},W:Math.round(1000*p._k),H:Math.round(620*p._k)};
   for(const c of p.comps){if(["sw","sw3","pb","eocr","ss","ls"].includes(c.type))G.sw[c.id]=0;if(c.type==="tank")G.sw[c.id]=c.lvl0??20}
   G.tStart={};const bk=(p.comps.find(c=>c.id==="brk")||{}).kind;G.src=bk==="3p"?["brk.R","brk.S","brk.T","brk.N"]:bk==="3w"?["brk.L1","brk.L2","brk.L3"]:["brk.L","brk.N"];
   rebuildT();pend=null;pendPts=[];
   (p.pre||[]).forEach(([a,b,c],i)=>G.wires.push({a,b,c:c||0,pts:autoPts(a,b,i)}));
-  fillProblem();$("wrap").classList.remove("tripped");drawSteps();render();show("sGame");drawPin();
+  $("bd").setAttribute("viewBox",`0 0 ${G.W} ${G.H}`);
+  fillProblem();$("wrap").classList.remove("tripped");drawSteps();render();show("sGame");sizeBoard();$("scr").scrollTo(0,0);drawPin();
   if(LESSONS[p.ch]&&!save.seen[p.ch]&&PROBLEMS.find(x=>x.ch===p.ch).id===id){save.seen[p.ch]=1;store();
     modal(`<h2>${t("learnQ")(p.ch)}</h2><p>${t("learnP")}</p><div class="row"><button data-a="x">${t("goSolve")}</button><button class="pri" data-a="learn">${t("goLearn")}</button></div>`)}
 }
@@ -1128,7 +1138,7 @@ function trip(r){
   const wrap=$("wrap");wrap.classList.add("tripped","shake");setTimeout(()=>wrap.classList.remove("shake"),400);
   const box=$("bd").getBoundingClientRect(),wb=wrap.getBoundingClientRect();
   const w=G.wires[G.bad[0]];let pt=G.T["brk.L"];if(w){const pp=[G.T[w.a],...w.pts,G.T[w.b]];pt=pp[Math.floor(pp.length/2)]}
-  const sp=document.createElement("div");sp.className="spark";sp.style.left=(box.left-wb.left+pt[0]*box.width/1000)+"px";sp.style.top=(box.top-wb.top+pt[1]*box.height/620)+"px";
+  const sp=document.createElement("div");sp.className="spark";sp.style.left=(box.left-wb.left+pt[0]*box.width/G.W)+"px";sp.style.top=(box.top-wb.top+pt[1]*box.height/G.H)+"px";
   wrap.appendChild(sp);setTimeout(()=>sp.remove(),700);toast(r.short&&G.src.length>=3?t("trip3")(r.sp[0].slice(4),r.sp[1].slice(4)):(!r.short&&G.src.length===3)?t("gfault"):t(r.short?"trip":"leakT"),6000);
 }
 async function runTest(){
@@ -1177,7 +1187,7 @@ function toastMap(m){const d=document.createElement("div");d.className="toast on
 function boxOf(c){
   const {x,y}=c;
   switch(c.type){
-    case "brk":return [x,y-75,140,260];case "sw":case "sw3":return [x,y-28,104,175];
+    case "brk":return [x,y-75,c.kind==="3w"?190:140,260];case "sw":case "sw3":return [x,y-28,104,175];
     case "lamp":return [x-95,y-50,190,140];case "mc":return [x-5,y-5,220,205];
     case "heater":return [x,y-28,130,155];case "pl":return [x-40,y-60,80,130];
     case "tb":return [x,y-5,(c.n||4)*30+6,95];
@@ -1188,8 +1198,8 @@ function boxOf(c){
 function findSpot(w,h){
   const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
   const others=allComps().map(boxOf);
-  for(let y=600-h;y>=70;y-=20)for(let x=170;x<=990-w;x+=20){const r=[x,y,w,h];if(!others.some(o=>hit(r,o)))return [x,y]}
-  return [300,480];
+  for(let y=G.H-20-h;y>=70;y-=20)for(let x=170;x<=G.W-10-w;x+=20){const r=[x,y,w,h];if(!others.some(o=>hit(r,o)))return [x,y]}
+  return [300,G.H-140];
 }
 function addPart(type,k){
   if(!G||!editable())return;
@@ -1198,6 +1208,8 @@ function addPart(type,k){
   const c={id,type:"tb",n,x,y:y+5};
   G.extra.push(c);G.sel=id;rebuildT();render();
 }
+$("zoom").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;let i=ZL.indexOf(save.zoom||1);if(i<0)i=0;const sc=$("scr"),cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;
+  save.zoom=b.dataset.z==="0"?1:ZL[Math.max(0,Math.min(ZL.length-1,i+(b.dataset.z==="+"?1:-1)))];store();sizeBoard();sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2};
 $("addTb").onclick=()=>addPart("tb",4);$("addTb8").onclick=()=>addPart("tb",8);
 $("delBtn").onclick=()=>{if(!G.sel||!editable())return;pushHist();const id=G.sel;G.extra=G.extra.filter(c=>c.id!==id);G.wires=G.wires.filter(w=>!w.a.startsWith(id+".")&&!w.b.startsWith(id+"."));G.sel=null;rebuildT();render()};
 
@@ -1230,14 +1242,14 @@ bd.addEventListener("pointermove",e=>{
     if(k===0){full.splice(1,0,full[0].slice());k=1}
     if(k+1===full.length-1)full.splice(full.length-1,0,full[full.length-1].slice());
     const P=full[k],Q=full[k+1];
-    if(horiz){const ny=Math.max(60,Math.min(612,P[1]+delta));P[1]=ny;Q[1]=ny}else{const nx=Math.max(4,Math.min(996,P[0]+delta));P[0]=nx;Q[0]=nx}
+    if(horiz){const ny=Math.max(60,Math.min(G.H-8,P[1]+delta));P[1]=ny;Q[1]=ny}else{const nx=Math.max(4,Math.min(G.W-4,P[0]+delta));P[0]=nx;Q[0]=nx}
     drag.w.pts=full.slice(1,-1);render();return;
   }
   if(drag&&e.pointerId===drag.pid){
     const p=svgPt(e),nx=snap(p[0]-drag.dx),ny=snap(p[1]-drag.dy);
     if(nx!==drag.c.x||ny!==drag.c.y){
       if(!drag.moved){pushHist();drag.moved=true}
-      drag.c.x=Math.max(0,Math.min(960,nx));drag.c.y=Math.max(56,Math.min(600,ny));rebuildT();
+      drag.c.x=Math.max(0,Math.min(G.W-40,nx));drag.c.y=Math.max(56,Math.min(G.H-20,ny));rebuildT();
       const dx=drag.c.x-drag.sx,dy=drag.c.y-drag.sy,pre=drag.c.id+".";
       G.wires.forEach((w,i)=>{
         const aM=w.a.startsWith(pre),bM=w.b.startsWith(pre);if(!aM&&!bM)return;
@@ -1277,6 +1289,7 @@ function tap(e){
     if(G.running)return;snd("brk");
     if(G.brk==="TRIP"){G.brk="OFF";G.bad=[];$("wrap").classList.remove("tripped");render();toast(t("reset"));return}
     if(G.brk==="ON"){G.brk="OFF";render();drawSteps();toast(t("off"));return}
+    for(const c of allComps())if(c.type==="pb")G.sw[c.id]=0;if(G.p&&G.p.steps&&G.p.steps[0])Object.assign(G.sw,G.p.steps[0].set);G.coil={};G.tStart={};G.weld={};
     G.brk="ON";G.sel=null;render();const r=sim(G.sw);if(r.trip){trip(r);return}
     runTest();return;
   }
