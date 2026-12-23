@@ -163,7 +163,7 @@ h1,h2,h3{font-family:"Do Hyeon",-apple-system,"Apple SD Gothic Neo",sans-serif;f
 .rdia{display:none;cursor:zoom-in}.side.real .rdia{display:block}.rdia .dia{margin:0 0 6px}.rdia small{color:var(--muted)}
 .bellbar{position:absolute;left:10px;right:10px;top:8px;display:none;align-items:center;gap:10px;background:rgba(15,18,21,.93);border:1px solid #5a4a1a;border-radius:12px;padding:4px 4px 4px 12px;z-index:4;font-size:15px}.bellbar.on{display:flex}.bellbar span{flex:1}.bellbar.y{border-color:#4cc38a}.bellbar button{min-height:36px;border-radius:9px;background:#2c353d;color:#fff;padding:0 10px;font-size:13px;font-weight:700;white-space:nowrap}
 .boardwrap:has(.clock.on) .bellbar{right:190px}.boardwrap:has(.bellbar.on) .drawbar{top:60px;z-index:5}
-@media (max-width:900px){.bellbar{position:static!important;order:-1;border-radius:0;font-size:14px}}
+@media (max-width:900px){.boardwrap:has(.clock.on):has(.bellbar.on) .drawbar{top:100px}.bellbar{position:static!important;order:-1;border-radius:0;font-size:14px}}
 .clock{position:absolute;right:10px;top:8px;display:none;align-items:center;gap:8px;background:rgba(15,18,21,.9);border-radius:12px;padding:4px 4px 4px 12px;z-index:5}
 .clock.on{display:flex}.clock b{font:800 18px ui-monospace,Menlo,Consolas,monospace;color:var(--glow)}.clock button{min-height:34px;border-radius:9px;background:#2c353d;color:#fff;padding:0 10px;font-size:13px;font-weight:700}
 @media (max-width:900px){.boardwrap{display:flex;flex-direction:column}.clock{position:static;order:-1;border-radius:0;justify-content:flex-end;padding:3px 8px}.clock button{min-height:36px}.zoom{position:static;border-radius:0;justify-content:flex-end}}
@@ -1268,7 +1268,7 @@ function bellUI(r){
 }
 function bellOn(on){
   if(on&&G.running){toast(t("running"));return}if(on&&G.brk==="ON"){toast(t("bellLive"),3500);snd("fail");return}
-  G.bell=on?{a:null,b:null,key:""}:null;pend=null;pendPts=[];G.wsel=null;if(!on&&G.brk!=="ON")for(const c of allComps())if(c.type==="pb")G.sw[c.id]=0;
+  G.bell=on?{a:null,b:null,key:""}:null;pend=null;pendPts=[];G.wsel=null;if(G.brk!=="ON")for(const c of allComps())if(c.type==="pb")G.sw[c.id]=0;
   render();sizeBoard();if(on&&!save.tipBell){save.tipBell=1;store();toast(t("bellTip"),7000)}
 }
 $("bellBtn").onclick=()=>{if(G)bellOn(!G.bell)};$("bellX").onclick=()=>{if(G)bellOn(false)};
@@ -1454,6 +1454,7 @@ $("card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(a==="learn"){lessonModal(G.p.ch,0,"game");return}
   if(a==="pin"){G.pin=1;drawPin();return}
   if(a==="next")openProblem(b.dataset.id);if(a==="map")openMap()});
+$("card").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.target.classList.contains("codein")){e.preventDefault();$("card").querySelector("[data-a=doload]").click()}});
 function toastMap(m){const d=document.createElement("div");d.className="toast on";d.style.position="fixed";d.innerHTML=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 
 /* ---------- parts ---------- */
@@ -1603,7 +1604,7 @@ function tap(e){
   const pb=e.target.closest("[data-pb]");
   if(pb&&!pend&&G.bell){G.sw[pb.dataset.pb]^=1;snd("click");render();return}
   if(pb&&!pend){if(G.running)return;const id=pb.dataset.pb;G.sw[id]=1;snd("click");render();let r=sim(G.sw);if(r.trip){trip(r);G.sw[id]=0;return}
-    clearTimeout(pb.tm);setTimeout(()=>{if(G.running)return;G.sw[id]=0;render();const r2=sim(G.sw);if(r2.trip)trip(r2)},700);return}
+    const g=G,T=g.pbT||(g.pbT={});clearTimeout(T[id]);T[id]=setTimeout(()=>{if(G!==g||G.running||G.bell)return;G.sw[id]=0;render();const r2=sim(G.sw);if(r2.trip)trip(r2)},700);return}
   const sw=e.target.closest("[data-sw]");
   if(sw&&!pend){if(G.running)return;G.sw[sw.dataset.sw]^=1;snd("click");render();const r=sim(G.sw);if(r.trip)trip(r);return}
   let tid=e.target.closest("[data-t]")?.dataset.t||nearTerm(pt,touch?30:14);
@@ -1683,7 +1684,7 @@ $("bkLoad").onclick=()=>modal(`<h2>${t("ldT")}</h2><p>${t("ldP")}</p><input clas
 $("bkReset").onclick=()=>modal(`<h2>${t("rsT")}</h2><p>${t("rsP")}</p><div class="row"><button data-a="x">${t("cancel")}</button><button class="pri" data-a="doreset" style="background:#c0392b">${t("rsYes")}</button></div>`);
 function adThen(done){
   let s=3;const draw=()=>{$("card").innerHTML=`<div class="adbox">${t("adT")}<b>${s>0?s:"✓"}</b>${t("adTest")}</div><div class="row">${s>0?`<p>${t("adWait")(s)}</p>`:`<button class="pri" data-a="addone">${t("close")}</button>`}</div>`};
-  $("card").classList.remove("wide");$("modal").classList.add("on");draw();adThen.f=done;const tm=setInterval(()=>{s--;draw();if(s<=0)clearInterval(tm)},1000);
+  $("card").classList.remove("wide");$("modal").classList.add("on");draw();adThen.f=done;clearInterval(adThen.tm);const tm=adThen.tm=setInterval(()=>{s--;draw();if(s<=0)clearInterval(tm)},1000);
 }
 
 applyLang();openMap();
